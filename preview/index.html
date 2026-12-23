@@ -54,6 +54,10 @@
     with the same scoped animation contract the Sprigo app uses: host <code>data-state</code>, <code>data-mouth</code> and
     <code>data-reduced</code>; <code>data-mouth-frame</code> 0–3; <code>data-when</code> parts.</p>
 
+  <p class="muted">Note: this preview does not run the app's DOMPurify/CSS sanitizer — it renders the character as-is in a
+    Shadow DOM with the same contract. Run <code>node scripts/validate.mjs</code> before sharing, and import the
+    repository in Sprigo for the final sanitized check.</p>
+
   <div class="card">
     <div class="row">
       <span class="muted" id="source-status">Trying to load the repository's example tutor…</span>

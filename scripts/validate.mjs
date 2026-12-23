@@ -231,15 +231,145 @@ function parseAttrs(source) {
   return attrs;
 }
 
+// ---- :host selector restriction (mirrors hostSelectorAllowed in the app's src/tutorArt.ts) ----
+
+function skipCssString(css, i) {
+  const quote = css[i];
+  i++;
+  while (i < css.length) {
+    if (css[i] === quote) return i + 1;
+    if (css[i] === "\n" || css[i] === "\r") return i;
+    i++;
+  }
+  return i;
+}
+
+function findMatchingBrace(css, open) {
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") { i = skipCssString(css, i) - 1; continue; }
+    if (ch === "{") depth++;
+    else if (ch === "}") { depth--; if (depth === 0) return i; }
+  }
+  return css.length;
+}
+
+function findRuleBoundary(css, from) {
+  let paren = 0, bracket = 0;
+  for (let i = from; i < css.length; i++) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") { i = skipCssString(css, i) - 1; continue; }
+    if (ch === "(") paren++;
+    else if (ch === ")") paren = Math.max(0, paren - 1);
+    else if (ch === "[") bracket++;
+    else if (ch === "]") bracket = Math.max(0, bracket - 1);
+    else if (paren === 0 && bracket === 0) {
+      if (ch === "{") return { at: i, ch: "{" };
+      if (ch === ";") return { at: i, ch: ";" };
+      if (ch === "}") return { at: i, ch: "" };
+    }
+  }
+  return { at: css.length, ch: "" };
+}
+
+function splitTopLevel(s, delim) {
+  const out = [];
+  let start = 0, paren = 0, bracket = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '"' || ch === "'") { i = skipCssString(s, i) - 1; continue; }
+    if (ch === "(") paren++;
+    else if (ch === ")") paren = Math.max(0, paren - 1);
+    else if (ch === "[") bracket++;
+    else if (ch === "]") bracket = Math.max(0, bracket - 1);
+    else if (ch === delim && paren === 0 && bracket === 0) { out.push(s.slice(start, i)); start = i + 1; }
+  }
+  out.push(s.slice(start));
+  return out;
+}
+
+/** A selector may mention :host only as a leading :host / :host(...) compound followed by a descendant (whitespace)
+ *  or child (>) combinator with a non-empty selector. Bare :host, :host(...) without a combinator, :is(:host),
+ *  :where(:host), :host-context(...), sibling combinators and a later :host are all dropped by the app. */
+function hostSelectorAllowed(selector) {
+  const s = selector.trim();
+  if (!/:host/i.test(s)) return true;
+  if (!/^:host(?![\w-])/i.test(s)) return false;
+  let i = 5;
+  if (s[i] === "(") {
+    let depth = 0, closed = false;
+    for (; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === '"' || ch === "'") { i = skipCssString(s, i) - 1; continue; }
+      if (ch === "(") depth++;
+      else if (ch === ")") { depth--; if (depth === 0) { i++; closed = true; break; } }
+    }
+    if (!closed) return false;
+  }
+  const restRaw = s.slice(i);
+  if (/:host/i.test(restRaw)) return false;
+  if (restRaw.startsWith(">")) return restRaw.slice(1).trim().length > 0;
+  if (!/^\s/.test(restRaw)) return false;
+  const after = restRaw.trimStart();
+  if (!after || /^[+~]/.test(after)) return false;
+  if (after.startsWith(">")) return after.slice(1).trim().length > 0;
+  return true;
+}
+
+function checkHostSelectors(css, where, errorsOut) {
+  const text = normalizeCss(css);
+  const report = (prelude) => {
+    for (const sel of splitTopLevel(prelude, ",")) {
+      const s = sel.trim();
+      if (/:host/i.test(s) && !hostSelectorAllowed(s)) {
+        errorsOut.push(`${where}: selector "${s}" uses :host in a form the app drops (only a leading :host or :host(...) followed by a descendant or child combinator is allowed)`);
+      }
+    }
+  };
+  const walk = (sheet) => {
+    let i = 0;
+    while (i < sheet.length) {
+      while (i < sheet.length && /\s/.test(sheet[i])) i++;
+      if (i >= sheet.length) break;
+      if (sheet[i] === ";" || sheet[i] === "}") { i++; continue; }
+      if (sheet[i] === "@") {
+        const nameMatch = /^@([A-Za-z-]+)/.exec(sheet.slice(i));
+        const boundary = findRuleBoundary(sheet, i + 1);
+        if (!nameMatch) {
+          i = boundary.ch === "{" ? findMatchingBrace(sheet, boundary.at) + 1 : boundary.at + 1;
+          continue;
+        }
+        const name = nameMatch[1].toLowerCase();
+        if (boundary.ch !== "{") { i = boundary.at + 1; continue; }
+        const close = findMatchingBrace(sheet, boundary.at);
+        const block = sheet.slice(boundary.at + 1, close);
+        i = close >= sheet.length ? sheet.length : close + 1;
+        if (name === "media" || name === "supports") walk(block);
+        // @keyframes selectors are from/to/percent and other at-rules are reported by checkCss.
+        continue;
+      }
+      const boundary = findRuleBoundary(sheet, i);
+      if (boundary.ch !== "{") { i = boundary.at + 1; continue; }
+      report(sheet.slice(i, boundary.at));
+      const close = findMatchingBrace(sheet, boundary.at);
+      i = close >= sheet.length ? sheet.length : close + 1;
+    }
+  };
+  walk(text);
+}
+
 function checkSvg(text, kind, where) {
   const out = [];
   const add = (message) => out.push(`${where}: ${message}`);
   if (/<!DOCTYPE|<!ENTITY/i.test(text)) add("doctype/entity declarations are not allowed");
   let markup = text.replace(/<!--[\s\S]*?-->/g, " ");
   // Collect and check <style> bodies separately, then remove them from the tag scan.
-  for (const m of markup.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) checkCss(m[1], `${where} <style>`, out);
+  for (const m of markup.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)) {
+    checkCss(m[1], `${where} <style>`, out);
+    checkHostSelectors(m[1], `${where} <style>`, out);
+  }
   markup = markup.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ");
-
   const body = markup.replace(/^\s*(?:<\?xml[\s\S]*?\?>\s*)?/, "").trim();
   if (!/^<svg(?=[\s>/])/.test(body)) { add("must have an <svg> root element"); return out; }
   if (!/<\/svg\s*>\s*$/.test(body)) add("must close its <svg> root element");

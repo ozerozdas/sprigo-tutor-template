@@ -63,6 +63,10 @@ It reads the repository's `sprigo-tutors.json` automatically (first tutor, or pi
 `preview/index.html` directly from disk (no web server), use the **folder picker** to choose `tutors/<your-slug>/` (or
 the whole repository folder), or pick a single exported tutor `.json` bundle.
 
+The preview is intentionally lightweight: it **does not run the app's sanitizer**. Run `node scripts/validate.mjs`
+and import the repository in Sprigo (which runs DOMPurify, the CSS allowlist and the contract check) for the final
+check.
+
 The preview renders the character in a **Shadow DOM** with the same scoped stylesheet the Sprigo app injects, and gives
 you the same controls the app drives:
 
@@ -95,6 +99,9 @@ It runs without dependencies (Node 18+) and checks the essentials the app checks
   `textarea`, `a`), no `on*` event attributes, no external `href`/`xlink:href`/`src`, no external CSS: only
   `@media`/`@supports`/`@keyframes` at-rules, `url(#id)` only, no `url()`/`image-set()`/`attr()`/`expression()`/
   external schemes.
+- `:host` selectors: only a leading `:host` or `:host(...)` followed by a descendant or child combinator is accepted
+  (`:host([data-state="talking"]) .cheek`); bare `:host`, `:host(...)` without a combinator, `:is(:host)`,
+  `:where(:host)`, `:host-context(...)` and `:host` with sibling combinators are errors.
 
 The Sprigo app does the full job on import: XML parsing, DOMPurify sanitization, the CSS sanitizer and the contract
 check. The CI workflow (`.github/workflows/validate.yml`) runs this script on every push and pull request.
