@@ -16,8 +16,9 @@ Licence: [MIT](LICENSE).
    in `sprigo-tutors.json` (details in [Build your own tutor](#build-your-own-tutor)).
 3. Run `node scripts/validate.mjs`, push, and paste your repository URL into Sprigo under
    **My tutors → Import a tutor → From a repo**.
-4. Add the **`sprigo-tutor`** topic to your repository (About → ⚙ → Topics) so others can find it:
-   [all repositories tagged `sprigo-tutor`](https://github.com/topics/sprigo-tutor).
+4. Set a description and the **`sprigo-tutor`** topic on the new repository — GitHub doesn't copy them from a template
+   (see [After creating a repository from this template](#after-creating-a-repository-from-this-template)) — so others
+   can find it: [all repositories tagged `sprigo-tutor`](https://github.com/topics/sprigo-tutor).
 
 ## What is in here
 
@@ -35,6 +36,21 @@ scripts/validate.mjs                   dependency-free validator (Node)
 .github/workflows/validate.yml         CI: runs the validator on every push and pull request
 .github/social-preview.svg / .png      GitHub social preview card (upload the PNG in Settings → Social preview)
 ```
+
+## After creating a repository from this template
+
+GitHub copies only the files from a template, not its description, topics or website. Set them once on your new
+repository (Settings → General / the ⚙ next to "About"), or with the GitHub CLI:
+
+```sh
+gh repo edit <owner>/<repo> \
+  --description "<Tutor name> — animated tutor for Sprigo (format 2)" \
+  --homepage "https://github.com/ozerozdas/sprigo" \
+  --add-topic sprigo --add-topic sprigo-tutor --add-topic ai-tutor --add-topic language-learning
+```
+
+Don't add `template` or `sprigo-template`; those belong to this template only. The social preview image isn't copied
+either: upload `.github/social-preview.png` (or your own) under Settings → Social preview.
 
 ## Build your own tutor
 
