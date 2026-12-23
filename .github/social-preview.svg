@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <!-- GitHub social preview (1280×640). Built from the Sprigo app icon and tutors/moss-the-gardener/character.svg. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#efe7d6"/></linearGradient>
+  </defs>
+  <style>[data-when]:not([data-when="idle"]), [data-mouth-frame]:not([data-mouth-frame="1"]) { display: none; } * { animation: none !important; }</style>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <circle cx="1010" cy="330" r="250" fill="#4f8a5b" opacity="0.14"/>
+  <circle cx="1010" cy="330" r="190" fill="#4f8a5b" opacity="0.14"/>
+  <svg viewBox="0 0 1024 1024" x="60" y="62" width="140" height="140">
+  
+  <defs>
+    <clipPath id="i-tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <linearGradient id="i-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6aa84f"/><stop offset="1" stop-color="#467e39"/>
+    </linearGradient>
+    <linearGradient id="i-fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece5d6"/><stop offset="1" stop-color="#d4c09f"/>
+    </linearGradient>
+    <mask id="i-crescent-cut">
+      <rect x="430" y="380" width="170" height="170" fill="#fff"/>
+      <circle cx="534" cy="452" r="40" fill="#000"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#i-tile)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#i-sky)"/>
+    
+    <g transform="rotate(-16 330 420)">
+      <ellipse cx="330" cy="240" rx="92" ry="230" fill="url(#i-fur)"/>
+      <ellipse cx="330" cy="250" rx="48" ry="170" fill="#cf7a4c" opacity=".55"/>
+    </g>
+    <g transform="rotate(16 694 420)">
+      <ellipse cx="694" cy="240" rx="92" ry="230" fill="url(#i-fur)"/>
+      <ellipse cx="694" cy="250" rx="48" ry="170" fill="#cf7a4c" opacity=".55"/>
+    </g>
+    
+    <path d="M512 380 C508 320 504 270 518 214" fill="none" stroke="#3a6a2b" stroke-width="18" stroke-linecap="round"/>
+    <path d="M510 300 C458 298 410 288 384 240 C444 206 506 232 510 300Z" fill="#fffdf8"/>
+    <path d="M518 236 C540 178 596 150 650 166 C638 224 580 252 518 236Z" fill="#fffdf8"/>
+    
+    <ellipse cx="512" cy="700" rx="500" ry="380" fill="url(#i-fur)"/>
+    <circle cx="512" cy="460" r="48" fill="#e8c35a" mask="url(#i-crescent-cut)"/>
+    <g fill="#cf7a4c" opacity=".5">
+      <ellipse cx="236" cy="745" rx="70" ry="40"/><ellipse cx="788" cy="745" rx="70" ry="40"/>
+    </g>
+    
+    <ellipse cx="368" cy="610" rx="58" ry="72" fill="#2e2a24"/>
+    <ellipse cx="656" cy="610" rx="58" ry="72" fill="#2e2a24"/>
+    <circle cx="388" cy="580" r="20" fill="#fffdf8"/><circle cx="676" cy="580" r="20" fill="#fffdf8"/>
+    <circle cx="352" cy="640" r="8" fill="#fffdf8"/><circle cx="640" cy="640" r="8" fill="#fffdf8"/>
+    
+    <ellipse cx="512" cy="790" rx="160" ry="112" fill="#fffdf8"/>
+    <path d="M476 728 Q512 710 548 728 Q536 764 512 766 Q488 764 476 728Z" fill="#cf7a4c"/>
+    <path d="M512 766 V790 M512 790 Q484 818 458 794 M512 790 Q540 818 566 794" fill="none" stroke="#2e2a24" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+
+  <text x="200" y="152" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="44" font-weight="700" fill="#3a6a2b">Sprigo</text>
+  <g font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" fill="#2e2a24">
+    <text x="84" y="290" font-size="76" font-weight="800">Tutor template</text>
+    <text x="84" y="350" font-size="32" fill="#6b6357">Build animated SVG tutors and share them</text>
+    <text x="84" y="392" font-size="32" fill="#6b6357">straight from a public GitHub repo.</text>
+  </g>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="22" fill="#3a6a2b">
+    <rect x="84" y="460" width="196" height="46" rx="23" fill="#4f8a5b" opacity="0.15"/><text x="182" y="490" text-anchor="middle">format 2</text>
+    <rect x="296" y="460" width="236" height="46" rx="23" fill="#4f8a5b" opacity="0.15"/><text x="414" y="490" text-anchor="middle">schema + CI</text>
+    <rect x="548" y="460" width="180" height="46" rx="23" fill="#4f8a5b" opacity="0.15"/><text x="638" y="490" text-anchor="middle">preview</text>
+  </g>
+  <text x="84" y="582" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="22" fill="#8a8072">github.com/ozerozdas/sprigo-tutor-template</text>
+  <svg viewBox="0 0 200 200" x="790" y="110" width="440" height="440">
+  <defs>
+    <radialGradient id="c-shellGrad" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ffd98a"/>
+      <stop offset="0.55" stop-color="#e8a94f"/>
+      <stop offset="1" stop-color="#c97b33"/>
+    </radialGradient>
+    <linearGradient id="c-bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf1c7"/>
+      <stop offset="1" stop-color="#eccf8f"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="100" cy="180" rx="66" ry="7" fill="#2c463c" opacity="0.10"/>
+
+  
+  <path d="M38 178 C22 178 18 162 32 154 C48 145 76 148 100 148 L150 148 C166 148 180 157 180 168 C180 176 171 180 158 180 Z" fill="url(#c-bodyGrad)" stroke="#2c463c" stroke-width="4" stroke-linejoin="round"/>
+
+  
+  <g class="antenna-l">
+    <path d="M48 78 C42 66 38 56 36 48" fill="none" stroke="#2c463c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="36" cy="42" r="8" fill="#ffd98a" stroke="#2c463c" stroke-width="3"/>
+  </g>
+  <g class="antenna-r">
+    <path d="M66 76 C66 62 66 52 67 44" fill="none" stroke="#2c463c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="68" cy="38" r="8" fill="#ffd98a" stroke="#2c463c" stroke-width="3"/>
+  </g>
+
+  
+  <path d="M46 160 C28 150 20 126 26 102 C32 80 52 68 72 76 C92 84 102 106 100 130 C98 146 92 156 86 164 Z" fill="url(#c-bodyGrad)" stroke="#2c463c" stroke-width="4" stroke-linejoin="round"/>
+
+  
+  <circle class="cheek" cx="39" cy="127" r="7" fill="#f2a3a3" opacity="0.55"/>
+  <circle class="cheek" cx="94" cy="121" r="5.5" fill="#f2a3a3" opacity="0.55"/>
+
+  
+  <g class="eye eye-l">
+    <ellipse cx="50" cy="108" rx="11" ry="13" fill="#ffffff" stroke="#2c463c" stroke-width="3"/>
+    <circle cx="53" cy="109" r="5" fill="#2c463c"/>
+    <circle cx="55" cy="106" r="1.8" fill="#ffffff"/>
+  </g>
+  <g class="eye eye-r">
+    <ellipse cx="78" cy="104" rx="11" ry="13" fill="#ffffff" stroke="#2c463c" stroke-width="3"/>
+    <circle cx="81" cy="105" r="5" fill="#2c463c"/>
+    <circle cx="83" cy="102" r="1.8" fill="#ffffff"/>
+  </g>
+
+  
+  <g class="mouth">
+    <g data-mouth-frame="0">
+      <path d="M53 135 Q64 145 75 135" fill="none" stroke="#2c463c" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g data-mouth-frame="1">
+      <ellipse cx="64" cy="137" rx="8" ry="4" fill="#8c3b47" stroke="#2c463c" stroke-width="3"/>
+    </g>
+    <g data-mouth-frame="2">
+      <ellipse cx="64" cy="138" rx="10" ry="7.5" fill="#8c3b47" stroke="#2c463c" stroke-width="3"/>
+      <ellipse cx="64" cy="142" rx="5" ry="2.6" fill="#e98a95"/>
+    </g>
+    <g data-mouth-frame="3">
+      <ellipse cx="64" cy="139" rx="12" ry="11" fill="#8c3b47" stroke="#2c463c" stroke-width="3"/>
+      <ellipse cx="64" cy="144" rx="7" ry="4" fill="#e98a95"/>
+    </g>
+  </g>
+
+  
+  <g class="shell">
+    <circle cx="126" cy="112" r="44" fill="url(#c-shellGrad)" stroke="#2c463c" stroke-width="4"/>
+    <path d="M128 112 a3 3 0 1 1 -3 3 a7 7 0 1 1 7 -7 a12 12 0 1 1 -12 12 a18 18 0 1 1 18 -18 a25 25 0 1 1 -25 25" fill="none" stroke="#2c463c" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M148 86 Q158 94 158 106" fill="none" stroke="#fff7dd" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  
+  <g data-when="idle">
+    <g class="leaf">
+      <path d="M170 32 C176 20 188 18 194 18 C192 28 184 38 172 38 Z" fill="#7cb87a" stroke="#2c463c" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M172 36 C178 31 185 25 191 21" fill="none" stroke="#2c463c" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  
+  <g data-when="thinking">
+    <circle class="thought-dot d1" cx="98" cy="62" r="4" fill="#fffdf3" stroke="#2c463c" stroke-width="2.5"/>
+    <circle class="thought-dot d2" cx="112" cy="48" r="6" fill="#fffdf3" stroke="#2c463c" stroke-width="2.5"/>
+    <g class="thought">
+      <ellipse cx="156" cy="36" rx="28" ry="20" fill="#fffdf3" stroke="#2c463c" stroke-width="3.5"/>
+      <path d="M144 40 Q148 28 160 28 Q164 38 154 44 Q148 46 144 40 Z" fill="#8fc98a" stroke="#2c463c" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M146 42 Q152 36 158 31" fill="none" stroke="#2c463c" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  
+  <g data-when="listening">
+    <path class="wave w1" d="M84 28 Q98 38 86 52" fill="none" stroke="#3b6d8c" stroke-width="4" stroke-linecap="round"/>
+    <path class="wave w2" d="M92 18 Q112 34 94 58" fill="none" stroke="#3b6d8c" stroke-width="4" stroke-linecap="round"/>
+    <path class="wave w1" d="M20 34 Q10 44 22 54" fill="none" stroke="#3b6d8c" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <style>
+    :host([data-state="talking"]) .cheek { opacity: 0.8; }
+    .eye { transform-box: fill-box; transform-origin: center; }
+    .antenna-l, .antenna-r { transform-box: fill-box; transform-origin: bottom center; }
+    .leaf { transform-box: fill-box; transform-origin: center; }
+    .wave { opacity: 0.5; }
+    @media (prefers-reduced-motion: no-preference) {
+      .eye { animation: blink 4.2s ease-in-out infinite; }
+      .eye-r { animation-delay: 0.06s; }
+      .antenna-l { animation: sway 3.6s ease-in-out infinite alternate; }
+      .antenna-r { animation: sway 4.4s ease-in-out infinite alternate-reverse; }
+      .leaf { animation: leaf-float 5s ease-in-out infinite alternate; }
+      .thought { animation: thought-bob 2.4s ease-in-out infinite alternate; }
+      .thought-dot { animation: dot-pulse 1.8s ease-in-out infinite; }
+      .d2 { animation-delay: 0.3s; }
+      .wave { animation: wave-pulse 1.4s ease-in-out infinite; }
+      .w2 { animation-delay: 0.25s; }
+    }
+    @keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+    @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+    @keyframes leaf-float { from { transform: translate(0, 0) rotate(-4deg); } to { transform: translate(0, -6px) rotate(6deg); } }
+    @keyframes thought-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+    @keyframes dot-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    @keyframes wave-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+  </style>
+</svg>
+
+</svg>

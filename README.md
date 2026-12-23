@@ -9,6 +9,16 @@ you can open locally, and a validation script that runs in CI.
 
 Licence: [MIT](LICENSE).
 
+## Quick start
+
+1. Click **Use this template → Create a new repository** on GitHub and make the new repository **public**.
+2. Copy `tutors/moss-the-gardener` to `tutors/<your-slug>`, edit its `sprigo-tutor.json` and art, and list the folder
+   in `sprigo-tutors.json` (details in [Build your own tutor](#build-your-own-tutor)).
+3. Run `node scripts/validate.mjs`, push, and paste your repository URL into Sprigo under
+   **My tutors → Import a tutor → From a repo**.
+4. Add the **`sprigo-tutor`** topic to your repository (About → ⚙ → Topics) so others can find it:
+   [all repositories tagged `sprigo-tutor`](https://github.com/topics/sprigo-tutor).
+
 ## What is in here
 
 ```
@@ -23,6 +33,7 @@ schema/
 preview/index.html                     standalone preview (no dependencies, no build step)
 scripts/validate.mjs                   dependency-free validator (Node)
 .github/workflows/validate.yml         CI: runs the validator on every push and pull request
+.github/social-preview.svg / .png      GitHub social preview card (upload the PNG in Settings → Social preview)
 ```
 
 ## Build your own tutor
@@ -129,6 +140,13 @@ file), so the validator and the app enforce those too.
 Only `https` is accepted. Requests never follow redirects, and private, loopback and local-network hosts are refused.
 Relative art paths are resolved against the manifest URL and must stay on the same origin. Repo tutors are stored as
 imported (they never write learner memory).
+
+### Make it findable
+
+Add the `sprigo-tutor` topic to your repository so it shows up on
+[github.com/topics/sprigo-tutor](https://github.com/topics/sprigo-tutor). A short description naming your tutors and a
+release tag (for example `v1.0.0`) also help: learners can then pin a version with
+`https://github.com/<owner>/<repo>/tree/v1.0.0`.
 
 ### Updating a tutor
 
