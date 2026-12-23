@@ -9,6 +9,20 @@ you can open locally, and a validation script that runs in CI.
 
 Licence: [MIT](LICENSE).
 
+## The example tutor
+
+**Moss**, a slow-talking greenhouse snail who tends a windowsill herb garden. Every state and mouth frame the app
+drives:
+
+![Moss model sheet](preview/exports/moss-the-gardener-sheet.png)
+
+His scene, a greenhouse window at night:
+
+![Moss's scene](preview/exports/moss-the-gardener-scene.webp)
+
+The images in `preview/exports/` are static renders of the tutor's SVGs for this README; the app uses only the files
+under `tutors/`.
+
 ## Quick start
 
 1. Click **Use this template → Create a new repository** on GitHub and make the new repository **public**.
@@ -31,6 +45,7 @@ schema/
   sprigo-tutor.schema.json             JSON Schema for sprigo-tutor.json, from Sprigo's Zod schema
   sprigo-tutors.schema.json            JSON Schema for sprigo-tutors.json
 preview/index.html                     standalone preview (no dependencies, no build step)
+preview/exports/                       static PNG/WebP renders of the example tutor, used by this README
 scripts/validate.mjs                   dependency-free validator (Node)
 .github/workflows/validate.yml         CI: runs the validator on every push and pull request
 .github/social-preview.svg / .png      GitHub social preview card (upload the PNG in Settings → Social preview)
