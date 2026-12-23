@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "f",
+        "m"
+      ]
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#(?:[0-9a-f]{3}|[0-9a-f]{6})$"
+    },
+    "kokoroVoice": {
+      "type": "string",
+      "pattern": "^[ab][fm]_[a-z]+$"
+    },
+    "persona": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1500
+    },
+    "face": {
+      "type": "object",
+      "properties": {
+        "head": {
+          "type": "string",
+          "enum": [
+            "round",
+            "oval",
+            "square"
+          ]
+        },
+        "ears": {
+          "type": "string",
+          "enum": [
+            "small",
+            "big"
+          ]
+        },
+        "eyes": {
+          "type": "string",
+          "enum": [
+            "round",
+            "almond",
+            "sleepy"
+          ]
+        },
+        "brows": {
+          "type": "string",
+          "enum": [
+            "flat",
+            "arched",
+            "thick"
+          ]
+        },
+        "nose": {
+          "type": "string",
+          "enum": [
+            "button",
+            "long",
+            "wide"
+          ]
+        },
+        "mouth": {
+          "type": "string",
+          "enum": [
+            "small",
+            "wide",
+            "smile"
+          ]
+        },
+        "hair": {
+          "type": "string",
+          "enum": [
+            "short",
+            "bun",
+            "long",
+            "curly",
+            "ponytail",
+            "bald"
+          ]
+        },
+        "facialHair": {
+          "type": "string",
+          "enum": [
+            "none",
+            "beard",
+            "mustache"
+          ]
+        },
+        "outfit": {
+          "type": "string",
+          "enum": [
+            "shirt",
+            "chef",
+            "coat",
+            "blazer",
+            "tshirt"
+          ]
+        },
+        "accessory": {
+          "type": "string",
+          "enum": [
+            "none",
+            "glasses",
+            "chefHat",
+            "cap",
+            "earrings"
+          ]
+        },
+        "skin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "hairColor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "head",
+        "ears",
+        "eyes",
+        "brows",
+        "nose",
+        "mouth",
+        "hair",
+        "facialHair",
+        "outfit",
+        "accessory",
+        "skin",
+        "hairColor"
+      ],
+      "additionalProperties": false
+    },
+    "topics": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]{0,31}$"
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "goal"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "story": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "level",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "format": {
+      "type": "number",
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "art": {
+      "type": "object",
+      "properties": {
+        "character": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "name",
+    "gender",
+    "color",
+    "kokoroVoice",
+    "persona",
+    "topics",
+    "format",
+    "id",
+    "version",
+    "art"
+  ],
+  "additionalProperties": false
+}

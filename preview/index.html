@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprigo tutor preview</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f1ea; --card: #fffdf8; --ink: #1f2d2a; --muted: #5f6f6a; --line: #d9d2c4;
+    --brand: #2f6b52; --brand-ink: #fff; --err: #a33333; --err-bg: #fbeaea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141b1c; --card: #1d2729; --ink: #e9f0ec; --muted: #a3b3ad; --line: #33423f;
+      --brand: #6fbf97; --brand-ink: #0f1a16; --err: #ff9b9b; --err-bg: #3a1f1f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .stage-wrap { position: relative; width: 100%; max-width: 560px; margin: 0 auto; }
+  .stage { position: relative; width: 100%; aspect-ratio: 400 / 300; border-radius: 16px; overflow: hidden;
+    background: #20343b; border: 1px solid var(--line); }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .tutor-holder { position: absolute; left: 50%; bottom: 4%; width: 46%; aspect-ratio: 1; transform: translateX(-50%); }
+  .tutor-host { display: block; width: 100%; height: 100%; }
+  .feed { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .state-btn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px;
+    padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .state-btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  label.slider { display: grid; gap: 4px; margin-top: 12px; font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: var(--brand); }
+  input[type="file"] { font: inherit; max-width: 100%; }
+  .picker { display: grid; gap: 10px; }
+  .picker label { display: grid; gap: 4px; font-weight: 700; font-size: 0.9rem; }
+  .error { color: var(--err); background: var(--err-bg); border-radius: 10px; padding: 10px 12px; margin-top: 12px; white-space: pre-wrap; }
+  .error:empty { display: none; }
+  .meta { display: grid; gap: 4px; margin-top: 12px; }
+  .meta b { font-size: 1.1rem; }
+  select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sprigo tutor preview</h1>
+  <p class="muted">Loads a format-2 tutor (<code>sprigo-tutor.json</code> + art) and renders its character in a Shadow DOM
+    with the same scoped animation contract the Sprigo app uses: host <code>data-state</code>, <code>data-mouth</code> and
+    <code>data-reduced</code>; <code>data-mouth-frame</code> 0–3; <code>data-when</code> parts.</p>
+
+  <div class="card">
+    <div class="row">
+      <span class="muted" id="source-status">Trying to load the repository's example tutor…</span>
+      <select id="tutor-select" class="hidden" aria-label="Tutor in this repository"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stage-wrap">
+      <div class="stage">
+        <img id="scene" alt="">
+        <div class="tutor-holder"><span id="tutor" class="tutor-host" aria-hidden="true"></span></div>
+      </div>
+    </div>
+    <div class="feed" role="group" aria-label="Tutor state">
+      <button type="button" class="state-btn" data-state="idle" aria-pressed="true">Idle</button>
+      <button type="button" class="state-btn" data-state="talking" aria-pressed="false">Talking</button>
+      <button type="button" class="state-btn" data-state="thinking" aria-pressed="false">Thinking</button>
+      <button type="button" class="state-btn" data-state="listening" aria-pressed="false">Listening</button>
+    </div>
+    <label class="slider" for="amp">Fake voice amplitude: <span id="amp-out">0.35</span>
+      <input id="amp" type="range" min="0" max="1" step="0.01" value="0.35">
+    </label>
+    <p class="muted" id="mouth-out" style="margin-top:6px">Mouth frame 1 · amplitude 0.35</p>
+    <p class="muted" id="motion-out" style="margin:0"></p>
+    <div class="meta" id="meta"></div>
+    <div class="error" id="error" role="alert"></div>
+  </div>
+
+  <div class="card picker">
+    <p class="muted" style="margin:0">No web server? Pick files from this computer instead. The generated folder of a
+      tutor (<code>tutors/&lt;slug&gt;/</code>) works as-is, or pick the whole repository folder.</p>
+    <label>Pick a tutor folder (or the whole repository folder)
+      <input id="folder-input" type="file" webkitdirectory multiple>
+    </label>
+    <label>Or pick a single exported tutor file (<code>.json</code> bundle with embedded art)
+      <input id="file-input" type="file" accept=".json,application/json">
+    </label>
+  </div>
+</main>
+<script>
+"use strict";
+// The same scoped CSS the app injects after the character SVG (src/face/SvgTutor.tsx).
+const SCOPED_CSS = `
+:host {
+  all: revert !important;
+  display: block !important; position: relative !important; inset: auto !important; top: auto !important; right: auto !important;
+  bottom: auto !important; left: auto !important; width: 100% !important; height: 100% !important; min-width: 0 !important;
+  min-height: 0 !important; max-width: 100% !important; max-height: 100% !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; box-sizing: border-box !important; opacity: 1 !important; visibility: visible !important;
+  z-index: auto !important; transform: none !important; rotate: none !important; scale: none !important; translate: none !important;
+  filter: none !important; pointer-events: auto !important; contain: layout paint !important; overflow: hidden !important;
+  clip-path: none !important; background: none !important;
+}
+svg { display: block; width: 100%; height: 100%; }
+[data-mouth-frame] { display: none !important; }
+:host([data-mouth="0"]) [data-mouth-frame="0"],
+:host([data-mouth="1"]) [data-mouth-frame="1"],
+:host([data-mouth="2"]) [data-mouth-frame="2"],
+:host([data-mouth="3"]) [data-mouth-frame="3"] { display: inline !important; }
+[data-when] { display: none !important; }
+:host([data-parts="idle"]) [data-when="idle"],
+:host([data-parts="talking"]) [data-when="talking"],
+:host([data-parts="thinking"]) [data-when="thinking"],
+:host([data-parts="listening"]) [data-when="listening"] { display: inline !important; }
+:host([data-reduced]) * { animation-play-state: paused !important; transition: none !important; }
+`;
+
+const CHARACTER_SVG_MAX = 256 * 1024;
+const SCENE_SVG_MAX = 512 * 1024;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const $ = (id) => document.getElementById(id);
+const host = $("tutor");
+const shadow = host.attachShadow({ mode: "open" });
+const mqReduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+const view = { state: "idle", amp: 0.35, maxFrame: 3, svg: null, objectUrl: null, pathBase: null, folderNames: [] };
+
+const enc = new TextEncoder();
+function utf8Length(text) { return enc.encode(text).length; }
+function svgDataUrl(svg) {
+  const bytes = enc.encode(svg);
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return "data:image/svg+xml;base64," + btoa(s);
+}
+function decodeSvgDataUrl(url) {
+  const m = /^data:image\/svg\+xml;base64,(.*)$/is.exec(url.trim());
+  if (!m) return null;
+  try { return new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))); } catch { return null; }
+}
+
+// Same thresholds as the app's amplitudeToMouth (src/tutorArt.ts).
+function amplitudeToMouth(open, maxFrame) {
+  const v = Number.isFinite(open) ? Math.min(1, Math.max(0, open)) : 0;
+  const frame = v < 0.1 ? 0 : v < 0.35 ? 1 : v < 0.65 ? 2 : 3;
+  return Math.min(frame, maxFrame == null ? 3 : maxFrame);
+}
+
+// Same relative-path rules the app applies to a manifest's art.* (src/tutors.ts artPathProblem).
+function artPathProblem(path) {
+  if (!path) return "must be a relative file path";
+  if (path.length > 200) return "is longer than 200 characters";
+  if (/[\u0000-\u001f\u007f]/.test(path)) return "contains control characters";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return "must be a relative path, not a URL";
+  if (path.startsWith("/") || path.startsWith("\\")) return "must be a relative path, not an absolute path";
+  if (path.includes("\\")) return "must use / between folders";
+  if (path.includes("?") || path.includes("#")) return "must not contain a query or fragment";
+  if (/%2e|%2f|%5c/i.test(path)) return "must not contain percent-encoded path separators";
+  if (path.split("/").some((s) => s === "" || s === "." || s === "..")) return "must not contain empty, . or .. segments";
+  return null;
+}
+
+function contractProblem(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+  if (doc.getElementsByTagName("parsererror").length) return "is not valid SVG XML";
+  const root = doc.documentElement;
+  if (!root || root.localName !== "svg") return "must have an <svg> root";
+  const box = (root.getAttribute("viewBox") || "").trim().split(/[\s,]+/).filter(Boolean).map(Number);
+  if (box.length !== 4 || box.some((v, i) => v !== [0, 0, 200, 200][i])) return 'must use viewBox="0 0 200 200"';
+  const frames = new Set([...doc.querySelectorAll("[data-mouth-frame]")].map((el) => (el.getAttribute("data-mouth-frame") || "").trim()));
+  for (const f of ["0", "1", "2"]) if (!frames.has(f)) return 'is missing mouth frame ' + f + ' (data-mouth-frame="' + f + '")';
+  return null;
+}
+
+function setError(text) { $("error").textContent = text || ""; }
+function status(text) { $("source-status").textContent = text; }
+
+function setMeta(manifest, extra) {
+  const el = $("meta");
+  el.textContent = "";
+  const title = document.createElement("b");
+  title.textContent = manifest.name + " · v" + manifest.version + " (" + manifest.id + ")";
+  const persona = document.createElement("span");
+  persona.textContent = manifest.persona;
+  const info = document.createElement("span");
+  info.className = "muted";
+  info.textContent = extra;
+  el.append(title, persona, info);
+}
+
+function mount(svgText, sceneUrl, manifest, extra) {
+  const problem = contractProblem(svgText);
+  if (problem) throw new Error("character.svg: " + problem);
+  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+  shadow.textContent = "";
+  const svg = document.importNode(doc.documentElement, true);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const style = document.createElement("style");
+  style.textContent = SCOPED_CSS;
+  shadow.append(svg, style);
+  const frames = [...svg.querySelectorAll("[data-mouth-frame]")].map((el) => Number(el.getAttribute("data-mouth-frame")))
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 3);
+  view.maxFrame = frames.includes(3) ? 3 : 2;
+  view.svg = svgText;
+
+  const scene = $("scene");
+  if (view.objectUrl) { URL.revokeObjectURL(view.objectUrl); view.objectUrl = null; }
+  if (sceneUrl) { scene.src = sceneUrl; scene.style.display = "block"; }
+  else { scene.removeAttribute("src"); scene.style.display = "none"; }
+
+  setMeta(manifest, extra);
+  applyHost();
+}
+
+function applyHost() {
+  host.dataset.state = view.state;
+  const has = (s) => !!shadow.querySelector('[data-when="' + s + '"]');
+  host.dataset.parts = view.state === "idle" || has(view.state) ? view.state : "idle";
+  const frame = view.state === "talking" ? amplitudeToMouth(view.amp, view.maxFrame) : 0;
+  host.dataset.mouth = String(frame);
+  if (mqReduced.matches) host.setAttribute("data-reduced", "");
+  else host.removeAttribute("data-reduced");
+  $("amp-out").textContent = view.amp.toFixed(2);
+  $("mouth-out").textContent = "Mouth frame " + frame + " · amplitude " + view.amp.toFixed(2) +
+    " · " + (view.state === "talking" ? "talking" : "not talking") +
+    " · parts: " + host.dataset.parts + " · frames 0–" + view.maxFrame;
+  $("motion-out").textContent = mqReduced.matches
+    ? "prefers-reduced-motion: reduce — animations are paused by the host."
+    : "prefers-reduced-motion: no-preference — author animations run.";
+}
+
+function setState(state) {
+  view.state = state;
+  for (const b of document.querySelectorAll(".state-btn")) b.setAttribute("aria-pressed", String(b.dataset.state === state));
+  applyHost();
+}
+
+for (const b of document.querySelectorAll(".state-btn")) b.addEventListener("click", () => setState(b.dataset.state));
+$("amp").addEventListener("input", (e) => { view.amp = Number(e.target.value); applyHost(); });
+mqReduced.addEventListener("change", applyHost);
+
+// ---- Manifest loading ----
+
+function parseManifestJson(text) {
+  let manifest;
+  try { manifest = JSON.parse(text); } catch { throw new Error("Manifest is not valid JSON."); }
+  if (!manifest || typeof manifest !== "object") throw new Error("Manifest must be a JSON object.");
+  if (manifest.format !== 2) throw new Error("Manifest format must be 2 (this preview shows format-2 SVG tutors).");
+  if (!manifest.art || typeof manifest.art !== "object" || (!manifest.art.character && !manifest.art.scene)) {
+    throw new Error("Manifest art needs character or scene.");
+  }
+  return manifest;
+}
+
+async function loadFromBundleText(text, label) {
+  const manifest = parseManifestJson(text);
+  let characterSvg = null;
+  if (manifest.art.character !== undefined) {
+    characterSvg = decodeSvgDataUrl(manifest.art.character);
+    if (characterSvg === null) throw new Error("art.character must be a base64 SVG data URL.");
+  }
+  let sceneUrl = null;
+  if (manifest.art.scene !== undefined) {
+    if (/^data:image\/(svg\+xml|png|webp)/i.test(manifest.art.scene)) sceneUrl = manifest.art.scene;
+    else throw new Error("art.scene must be a data URL in a bundle.");
+  }
+  if (characterSvg === null) throw new Error("This bundle has no character SVG; the preview needs a character.");
+  if (utf8Length(characterSvg) > CHARACTER_SVG_MAX) throw new Error("character.svg is larger than 256 KB.");
+  mount(characterSvg, sceneUrl, manifest, label + " · " + utf8Length(characterSvg) + " bytes character");
+  setError("");
+}
+
+async function fetchText(url) {
+  let res;
+  try { res = await fetch(url); } catch { throw new Error("Could not fetch " + url + " (open preview/index.html through a local web server for relative fetch)."); }
+  if (!res.ok) throw new Error("GET " + url + " failed with " + res.status + ".");
+  return res.text();
+}
+
+function sameOrigin(url) {
+  return new URL(url).origin === location.origin;
+}
+
+async function loadTutorFromUrl(manifestUrl, label) {
+  const base = new URL(manifestUrl, location.href);
+  if (!sameOrigin(base.href)) throw new Error("Manifest URL must be on this page's origin.");
+  const manifest = parseManifestJson(await fetchText(base.href));
+  let characterSvg = null, sceneUrl = null;
+  const extra = [];
+  if (manifest.art.character !== undefined) {
+    const path = manifest.art.character;
+    const problem = artPathProblem(path);
+    if (problem) throw new Error("art.character " + problem);
+    if (!/\.svg$/i.test(path)) throw new Error("art.character must be an .svg file.");
+    const url = new URL(path, base);
+    if (!sameOrigin(url.href)) throw new Error("art.character must stay on the manifest's origin.");
+    characterSvg = await fetchText(url.href);
+    if (utf8Length(characterSvg) > CHARACTER_SVG_MAX) throw new Error("character.svg is larger than 256 KB.");
+    extra.push(path + " " + utf8Length(characterSvg) + " bytes");
+  }
+  if (manifest.art.scene !== undefined) {
+    const path = manifest.art.scene;
+    const problem = artPathProblem(path);
+    if (problem) throw new Error("art.scene " + problem);
+    const url = new URL(path, base);
+    if (!sameOrigin(url.href)) throw new Error("art.scene must stay on the manifest's origin.");
+    if (/\.svg$/i.test(path)) {
+      const svg = await fetchText(url.href);
+      if (utf8Length(svg) > SCENE_SVG_MAX) throw new Error("scene.svg is larger than 512 KB.");
+      sceneUrl = svgDataUrl(svg);
+      extra.push(path + " " + utf8Length(svg) + " bytes");
+    } else if (/\.(png|webp)$/i.test(path)) {
+      const res = await fetch(url.href);
+      if (!res.ok) throw new Error("GET " + url.href + " failed with " + res.status + ".");
+      sceneUrl = url.href;
+      extra.push(path);
+    } else {
+      throw new Error("art.scene must be .svg, .png or .webp.");
+    }
+  }
+  if (characterSvg === null) throw new Error("This tutor has no character SVG; the preview needs a character.");
+  mount(characterSvg, sceneUrl, manifest, label + " · " + extra.join(", "));
+  setError("");
+}
+
+async function discoverFromRepoRoot() {
+  let index = null;
+  try { index = JSON.parse(await fetchText("../sprigo-tutors.json")); } catch { index = null; }
+  if (index && index.format === 2 && Array.isArray(index.tutors) && index.tutors.length) {
+    const select = $("tutor-select");
+    select.textContent = "";
+    for (const folder of index.tutors) {
+      if (artPathProblem(folder)) continue;
+      const opt = document.createElement("option");
+      opt.value = folder;
+      opt.textContent = folder.split("/").filter(Boolean).pop() || folder;
+      select.append(opt);
+    }
+    if (!select.options.length) throw new Error("The index lists no usable tutor folders.");
+    select.classList.toggle("hidden", select.options.length < 2);
+    select.onchange = () => {
+      loadTutorFromUrl("../" + select.value + "/sprigo-tutor.json", "sprigo-tutors.json → " + select.value)
+        .then(() => status("Loaded from the repository root index."))
+        .catch((e) => { setError(e.message); status("Load failed."); });
+    };
+    const first = select.value;
+    await loadTutorFromUrl("../" + first + "/sprigo-tutor.json", "sprigo-tutors.json → " + first);
+    status("Loaded from the repository root index.");
+    return true;
+  }
+  try {
+    await loadTutorFromUrl("../sprigo-tutor.json", "root manifest");
+    status("Loaded the root sprigo-tutor.json.");
+    return true;
+  } catch (e) {
+    status("Could not load a local tutor automatically — pick a folder or file below.");
+    setError(e.message);
+    return false;
+  }
+}
+
+// ---- File picker loading ----
+
+const readText = (file) => file.text();
+
+async function filesToTutor(manifestFile, files) {
+  const byPath = new Map();
+  for (const f of files) byPath.set(f.webkitRelativePath || f.name, f);
+  const manifestText = await readText(manifestFile);
+  const manifest = parseManifestJson(manifestText);
+  const prefix = manifestFile.webkitRelativePath
+    ? manifestFile.webkitRelativePath.slice(0, manifestFile.webkitRelativePath.lastIndexOf("/") + 1)
+    : "";
+  const extra = [];
+  let characterSvg = null, sceneUrl = null;
+  if (manifest.art.character !== undefined) {
+    const path = manifest.art.character;
+    const problem = artPathProblem(path);
+    if (problem) throw new Error("art.character " + problem);
+    const f = byPath.get(prefix + path) || byPath.get(path);
+    if (!f) throw new Error("art.character file not found in the picked folder: " + path);
+    characterSvg = await readText(f);
+    if (utf8Length(characterSvg) > CHARACTER_SVG_MAX) throw new Error("character.svg is larger than 256 KB.");
+    extra.push(path + " " + utf8Length(characterSvg) + " bytes");
+  }
+  if (manifest.art.scene !== undefined) {
+    const path = manifest.art.scene;
+    const problem = artPathProblem(path);
+    if (problem) throw new Error("art.scene " + problem);
+    const f = byPath.get(prefix + path) || byPath.get(path);
+    if (!f) throw new Error("art.scene file not found in the picked folder: " + path);
+    if (/\.svg$/i.test(path)) {
+      const svg = await readText(f);
+      if (utf8Length(svg) > SCENE_SVG_MAX) throw new Error("scene.svg is larger than 512 KB.");
+      sceneUrl = svgDataUrl(svg);
+      extra.push(path + " " + utf8Length(svg) + " bytes");
+    } else if (/\.(png|webp)$/i.test(path)) {
+      if (view.objectUrl) URL.revokeObjectURL(view.objectUrl);
+      view.objectUrl = URL.createObjectURL(f);
+      sceneUrl = view.objectUrl;
+      extra.push(path);
+    } else {
+      throw new Error("art.scene must be .svg, .png or .webp.");
+    }
+  }
+  if (characterSvg === null) throw new Error("This tutor has no character SVG; the preview needs a character.");
+  mount(characterSvg, sceneUrl, manifest, "from files · " + extra.join(", "));
+  setError("");
+}
+
+$("folder-input").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  const manifests = files.filter((f) => f.name === "sprigo-tutor.json" || f.name === "sprigo-tutor.bundle.json");
+  if (!manifests.length) {
+    setError("No sprigo-tutor.json found in the picked folder. Pick the tutor's own folder (for example tutors/moss-the-gardener) or the whole repository folder.");
+    status("No tutor manifest in that folder.");
+    return;
+  }
+  try {
+    const first = manifests[0];
+    await filesToTutor(first, files);
+    setError("");
+    status("Loaded from files: " + (first.webkitRelativePath || first.name));
+  } catch (err) {
+    setError(err.message);
+    status("Load failed.");
+  }
+});
+
+$("file-input").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await readText(file);
+    let manifest;
+    try { manifest = JSON.parse(text); } catch { throw new Error("This file is not valid JSON."); }
+    if (!manifest || manifest.format !== 2) throw new Error("This preview reads format-2 tutor files (format: 2).");
+    if (!manifest.art || (!String(manifest.art.character || "").startsWith("data:") && !String(manifest.art.scene || "").startsWith("data:"))) {
+      throw new Error("This file uses relative art paths. Pick its folder with the folder picker instead, or load this repository through a local web server.");
+    }
+    await loadFromBundleText(text, "from file · " + file.name);
+    status("Loaded exported tutor file: " + file.name);
+  } catch (err) {
+    setError(err.message);
+    status("Load failed.");
+  }
+});
+
+discoverFromRepoRoot().catch((e) => {
+  status("Could not load a local tutor automatically — pick a folder or file below.");
+  setError(e.message);
+});
+</script>
+</body>
+</html>
